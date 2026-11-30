@@ -1,8 +1,8 @@
 /**
- * "New job offers" on the home screen: Online / Offline and the Job alerts
- * card, open offers for his city (and nearby ones nobody took), with what he
- * earns and Accept — and, while he is Online, the "New job" popup for each
- * new one (JobPopupHost).
+ * His job offers. On Home (show="controls"): Online / Offline, the Job alerts
+ * card and, while he is Online, the "New job" popup for each new one
+ * (JobPopupHost). In Rides (show="offers"): "New job offers", the open offers
+ * for his city (and nearby ones nobody took), with what he earns and Accept.
  */
 
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -23,7 +23,7 @@ import { JobAlertsCard } from './JobAlertsCard';
 import { JobPopupHost } from './JobPopupHost';
 import { OnlineCard } from './OnlineCard';
 
-export function OffersSection({ driver }: { driver: Driver }) {
+export function OffersSection({ driver, show }: { driver: Driver; show: 'controls' | 'offers' }) {
   const { t } = useI18n();
   const { colors } = useTheme();
   const styles = useStyles();
@@ -66,18 +66,21 @@ export function OffersSection({ driver }: { driver: Driver }) {
   );
 
   if (me === undefined) return null; // loading
-  const popups = (
-    <JobPopupHost
-      offers={offers}
-      loaded={loaded}
-      watching={active}
-      canPop={active && online}
-      myCity={me?.city ?? ''}
-      onTake={take}
-    />
-  );
+  // Only Home pops up, so a new job pops up once.
+  const popups =
+    show === 'controls' ? (
+      <JobPopupHost
+        offers={offers}
+        loaded={loaded}
+        watching={active}
+        canPop={active && online}
+        myCity={me?.city ?? ''}
+        onTake={take}
+      />
+    ) : null;
   if (!active && me === null) return popups; // the review login
   if (!active) {
+    if (show === 'offers') return null;
     return (
       <>
         <AppText variant="small" color={colors.textMuted}>
@@ -98,11 +101,18 @@ export function OffersSection({ driver }: { driver: Driver }) {
       },
     ]);
 
+  if (show === 'controls') {
+    return (
+      <View style={styles.wrap}>
+        <OnlineCard driver={driver} me={meNow} onOnline={setOnline} />
+        <JobAlertsCard driver={driver} me={meNow} online={online} />
+        {popups}
+      </View>
+    );
+  }
+
   return (
     <View style={styles.wrap}>
-      <OnlineCard driver={driver} me={meNow} onOnline={setOnline} />
-      <JobAlertsCard driver={driver} me={meNow} online={online} />
-      {popups}
       {offers.length ? (
         <AppText variant="heading" weight="heavy">
           {t.offers.title} ({offers.length})

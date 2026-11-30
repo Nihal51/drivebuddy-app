@@ -1,5 +1,5 @@
 import { readAnswer, requestCode, tenDigits, verifyCode } from '@/auth/robot';
-import { navigateUrl, sortJobs, toJob } from '@/data/jobs';
+import { activeRide, navigateUrl, sortJobs, toJob } from '@/data/jobs';
 import { en } from '@/i18n/en';
 import { formatPreferred, loginErrorText, packageName, spacedPhone } from '@/i18n/format';
 import { hi } from '@/i18n/hi';
@@ -90,6 +90,27 @@ describe('jobs', () => {
       job('soon', { preferredTime: '2026-11-20T09:30' }),
     ]);
     expect(list.map((j) => j.id)).toEqual(['asap', 'soon', 'late']);
+  });
+
+  test("Home's one ride: the one he is on, else the next one not started; a finished trip is neither", () => {
+    const at = new Date('2026-11-20T04:00:00Z');
+    const tap = (steps: Record<string, Date>) => ({ driverPhone: '9893302783', ...steps });
+    const [first, second, out] = [job('first'), job('second'), job('out', { package: 'outstation' })];
+    const jobs = [first, second, out];
+    expect(activeRide(jobs, { first: null, second: null })).toBeUndefined(); // out's taps still loading
+    expect(activeRide(jobs, { first: null, second: null, out: null })).toEqual({
+      job: first,
+      started: false,
+    });
+    // He left for the second one: that is the ride, even though the first comes earlier.
+    expect(activeRide(jobs, { first: null, second: tap({ leftAt: at }), out: null })).toEqual({
+      job: second,
+      started: true,
+    });
+    // Every tap done on the outstation trip (waiting for the office to close it), the rest started and done: none.
+    const done = tap({ leftAt: at, arrivedAt: at, doneAt: at });
+    expect(activeRide(jobs, { first: done, second: done, out: done })).toBeNull();
+    expect(activeRide([], {})).toBeNull();
   });
 
   test('Navigate goes to the pinned spot, or to the typed address', () => {

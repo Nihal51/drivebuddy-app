@@ -1,6 +1,6 @@
 /**
  * A job he took that DriveBuddy has not confirmed yet ("Waiting for
- * confirmation"), at the top of My jobs. Built from his offer only — what,
+ * confirmation"), at the top of Rides. Built from his offer only — what,
  * where (area, and the city when it is not his), when, and his pay — because
  * the customer's name, number and address are his only after the office's
  * call; then the job itself replaces this card. Until he taps Start he can

@@ -41,7 +41,7 @@ test('an offer shows "You earn ₹X" and nothing of the customer’s price or th
   await render(
     <ThemeProvider scheme="light">
       <I18nProvider initial="en">
-        <OffersSection driver={DRIVER} />
+        <OffersSection driver={DRIVER} show="offers" />
       </I18nProvider>
     </ThemeProvider>,
   );

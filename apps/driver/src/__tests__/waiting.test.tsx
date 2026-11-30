@@ -1,5 +1,5 @@
 /**
- * My jobs before DriveBuddy's call: a "Waiting for confirmation" card from
+ * Rides before DriveBuddy's call: a "Waiting for confirmation" card from
  * his offer — his pay, no customer details — with "Can't make it"; the
  * confirmed job replaces it by itself. Firebase and the login are stand-ins.
  */
@@ -7,7 +7,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 
-import JobsScreen from '@/app/index';
+import RidesScreen from '@/app/(tabs)/rides';
 import { type Job, toJob } from '@/data/jobs';
 import { type Offer, toOffer } from '@/data/offers';
 import { I18nProvider } from '@/i18n';
@@ -86,7 +86,7 @@ async function show() {
   await render(
     <ThemeProvider scheme="light">
       <I18nProvider initial="en">
-        <JobsScreen />
+        <RidesScreen />
       </I18nProvider>
     </ThemeProvider>,
   );
@@ -113,8 +113,8 @@ test('a taken offer waits for the call: his pay, where (with the city), and no c
   ).toBeOnTheScreen();
   expect(screen.queryByText('No jobs right now')).toBeNull();
   for (const s of ['Anita', '9876500000', '98765 00000', 'House 12', 'Lane 4', '6111', '6,111']) nowhere(s);
-  // The check itself finds text that is there: his own name, in the greeting.
-  expect(screen.queryAllByText(/Raju/).length).toBeGreaterThan(0);
+  // The check itself finds text that is there: the area.
+  expect(screen.queryAllByText(/Shankar Nagar/).length).toBeGreaterThan(0);
 });
 
 test('confirmed: the job replaces the waiting card by itself', async () => {

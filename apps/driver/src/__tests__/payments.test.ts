@@ -271,7 +271,7 @@ describe('the new words', () => {
       "The customer pays DriveBuddy, not you: Pay in the DriveBuddy app, or scan DriveBuddy's QR. If they give you cash, take what their bill says — it comes off your next payout.",
     );
     expect(en.offers.accepted).toBe(
-      "The job is yours. DriveBuddy will call you to confirm — then you'll see the customer's details in My jobs.",
+      "The job is yours. DriveBuddy will call you to confirm — then you'll see the customer's details in Rides.",
     );
     expect(en.earnings.sumPays('₹1,350', '₹900', '₹450')).toBe(
       'Earned ₹1,350 · cash you kept ₹900 · DriveBuddy pays you ₹450',

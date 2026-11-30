@@ -33,6 +33,8 @@ import { collection, doc, onSnapshot, query, where } from 'firebase/firestore';
 
 import { firestore } from '@/firebase/app';
 
+import { type TripTaps, nextTap } from './tripTaps';
+
 /** The customer's money on a booking: never part of a Job (returnPrice: the final price with his train). */
 type MoneyKeys = 'quote' | 'bill' | 'acceptedPrice' | 'localBill' | 'payment' | 'returnPrice';
 
@@ -124,6 +126,23 @@ export function sortJobs(jobs: Job[]): Job[] {
     j.preferredTime.trim() ? (tripInstant(j.preferredTime)?.getTime() ?? Number.MAX_SAFE_INTEGER) : 0;
   const made = (j: Job) => j.createdAt?.getTime() ?? 0;
   return [...jobs].sort((a, b) => when(a) - when(b) || made(a) - made(b));
+}
+
+/**
+ * Home's one ride: the one he is on (Left for pickup tapped, a tap still to
+ * do), else the next one he has not started. A job with every tap done (an
+ * outstation trip waiting for the office to close it) is neither. `taps`: his
+ * taps per job id, null = none; undefined while any job's taps are loading.
+ */
+export function activeRide(
+  jobs: Job[],
+  taps: Record<string, TripTaps | null>,
+): { job: Job; started: boolean } | null | undefined {
+  if (jobs.some((j) => !(j.id in taps))) return undefined;
+  const on = jobs.find((j) => taps[j.id]?.leftAt && nextTap(taps[j.id] ?? null, j.packageId) !== null);
+  if (on) return { job: on, started: true };
+  const next = jobs.find((j) => !taps[j.id]?.leftAt);
+  return next ? { job: next, started: false } : null;
 }
 
 /** Directions to the pickup in Google Maps: to the pinned spot if there is one, else to the typed address. */

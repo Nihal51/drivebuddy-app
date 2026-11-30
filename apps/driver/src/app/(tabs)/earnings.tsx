@@ -49,7 +49,7 @@ export default function EarningsScreen() {
   const owe = cashOwed(e);
 
   return (
-    <Screen edges={['bottom']}>
+    <Screen edges={[]}>
       {overCashLimit(e, cashLimit) ? (
         <Card tone="cream" style={{ borderWidth: 2, borderColor: colors.danger }}>
           <View style={styles.row}>

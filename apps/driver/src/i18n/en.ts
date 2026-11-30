@@ -38,7 +38,12 @@ export const en = {
   },
 
   jobs: {
-    title: 'My jobs',
+    title: 'Rides',
+    home: 'Home',
+    active: 'Active ride',
+    next: 'Next ride',
+    noActive: 'No ride right now',
+    noActiveBody: 'New offers and all your upcoming rides are in Rides.',
     hello: (name: string) => `Namaste, ${name}`,
     empty: 'No jobs right now',
     emptyBody: 'When the office assigns you a booking, it appears here by itself.',
@@ -116,11 +121,11 @@ export const en = {
     accept: 'Accept job',
     acceptTitle: 'Take this job?',
     acceptBody: (amount: string) =>
-      `You earn ${amount}. The customer's details appear in My jobs once you accept.`,
+      `You earn ${amount}. The customer's details appear in Rides once you accept.`,
     gone: 'Another driver took this job first.',
     failed: 'Could not accept. Check your internet and try again.',
     accepted:
-      "The job is yours. DriveBuddy will call you to confirm — then you'll see the customer's details in My jobs.",
+      "The job is yours. DriveBuddy will call you to confirm — then you'll see the customer's details in Rides.",
     notActive: 'Job offers appear here once the office marks you Active.',
     popupNew: 'New job',
     popupRaised: 'Pay raised',
@@ -129,7 +134,6 @@ export const en = {
   },
 
   earnings: {
-    open: 'My earnings',
     title: 'My earnings',
     owed: 'DriveBuddy owes you',
     upcoming: 'After the job',
@@ -169,7 +173,7 @@ export const en = {
   job: {
     title: 'Job',
     gone: 'This job is no longer assigned to you.',
-    back: 'Back to my jobs',
+    back: 'Back to Home',
     customer: 'Customer',
     call: 'Call',
     pickup: 'Pickup',
