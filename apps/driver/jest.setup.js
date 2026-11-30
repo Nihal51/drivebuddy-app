@@ -17,6 +17,7 @@ jest.mock('expo-location', () => ({
   stopLocationUpdatesAsync: jest.fn(async () => undefined),
   hasStartedLocationUpdatesAsync: jest.fn(async () => false),
   getCurrentPositionAsync: jest.fn(async () => null),
+  getLastKnownPositionAsync: jest.fn(async () => null),
 }));
 jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),

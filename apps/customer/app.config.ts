@@ -66,7 +66,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       }
     : { enabled: false },
   // Follows the phone's light / dark setting (src/theme.tsx has both palettes).
-  userInterfaceStyle: 'automatic',
+  userInterfaceStyle: 'light',
   backgroundColor: WHITE,
   ios: {
     bundleIdentifier: APP_ID,

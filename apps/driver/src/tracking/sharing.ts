@@ -325,13 +325,16 @@ export async function goOnline(
     if (!(await Location.hasServicesEnabledAsync())) return { ok: false, reason: 'gps-off' };
     await askNotifications();
     await writeJson(SERVICE_TEXT_KEY, text);
-    const fix = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).catch(
-      () => null,
-    );
-    const o: Online = { ...me, token: pushToken, lastAt: Date.now() };
-    await writeAvailability(o, true, fix);
+    // Quick, not exact: the phone's last fix now (a fresh one can take many seconds); lastAt 0 lets the
+    // service's first fix go out at once.
+    const fix = await Location.getLastKnownPositionAsync().catch(() => null);
+    const o: Online = { ...me, token: pushToken, lastAt: 0 };
     await writeJson(ONLINE_KEY, o);
     onlineListeners.forEach((cb) => cb(o));
+    // Not awaited: Firestore keeps the write and sends it as soon as it can; a refusal (no longer Active) takes him offline.
+    void writeAvailability(o, true, fix).catch((err) => {
+      if (isRefused(err)) void goOffline({ write: false });
+    });
     await applyMode();
     return { ok: true, alerts: Boolean(pushToken) };
   } catch {
@@ -344,7 +347,8 @@ export async function goOffline(opts: { write?: boolean } = {}): Promise<void> {
   const o = await currentOnline();
   await writeStored(ONLINE_KEY, '');
   onlineListeners.forEach((cb) => cb(null));
-  if (o && opts.write !== false) await writeAvailability(o, false).catch(() => {});
+  // Not awaited, as going online: the switch answers at once and the write follows.
+  if (o && opts.write !== false) void writeAvailability(o, false).catch(() => {});
   await applyMode().catch(() => {});
 }
 

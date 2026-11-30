@@ -10,7 +10,7 @@
  */
 
 import { type ReactNode, createContext, useContext, useMemo } from 'react';
-import { StyleSheet, useColorScheme } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 const light = {
   /** Page background. */
@@ -113,10 +113,9 @@ type Theme = { scheme: Scheme; colors: Palette };
 
 const ThemeContext = createContext<Theme>({ scheme: 'light', colors: light });
 
-/** Follows the phone's light/dark setting; `scheme` pins one (tests, previews). */
+/** Always light, so a phone in dark or "eye protection" mode keeps the white background; `scheme` pins one (tests, previews). */
 export function ThemeProvider({ children, scheme }: { children: ReactNode; scheme?: Scheme }) {
-  const system = useColorScheme();
-  const active: Scheme = scheme ?? (system === 'dark' ? 'dark' : 'light');
+  const active: Scheme = scheme ?? 'light';
   const value = useMemo(() => ({ scheme: active, colors: palettes[active] }), [active]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

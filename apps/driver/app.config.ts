@@ -55,7 +55,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         fallbackToCacheTimeout: 0,
       }
     : { enabled: false },
-  userInterfaceStyle: 'automatic',
+  userInterfaceStyle: 'light',
   backgroundColor: WHITE,
   ios: {
     bundleIdentifier: APP_ID,

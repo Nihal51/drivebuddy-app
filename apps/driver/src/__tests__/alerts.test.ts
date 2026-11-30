@@ -27,18 +27,20 @@ import { en } from '@/i18n/en';
 import { lastAlertText, testText } from '@/i18n/format';
 import { hi } from '@/i18n/hi';
 import { permissionOf } from '@/notifications/push';
-import { forgetPushToken, goOffline, savePushToken } from '@/tracking/sharing';
+import { forgetPushToken, goOffline, goOnline, onOnlineChange, savePushToken } from '@/tracking/sharing';
 
 type Write = [op: string, path: string, data?: Record<string, unknown>];
 const mockDb: {
   log: Write[];
   refuse: Set<string>;
   missing: Set<string>;
+  hang: boolean;
   docs: Record<string, Record<string, unknown>>;
 } = {
   log: [],
   refuse: new Set(),
   missing: new Set(),
+  hang: false,
   docs: {},
 };
 const MOCK_SERVER_TIME = { serverTimestamp: true };
@@ -58,6 +60,7 @@ jest.mock('firebase/firestore', () => ({
     data: () => mockDb.docs[path],
   }),
   setDoc: async (path: string, data: Record<string, unknown>) => {
+    if (mockDb.hang) return new Promise(() => {}); // a network that never answers
     if (mockDb.refuse.has(path)) throw mockFail('permission-denied');
     mockDb.log.push(['set', path, data]);
   },
@@ -76,6 +79,7 @@ beforeEach(async () => {
   mockDb.log = [];
   mockDb.refuse = new Set();
   mockDb.missing = new Set();
+  mockDb.hang = false;
   mockDb.docs = {};
   await AsyncStorage.clear();
   global.fetch = jest.fn(async () => ({ ok: true })) as unknown as typeof fetch;
@@ -155,6 +159,17 @@ describe('the push token', () => {
     mockDb.missing.add('availability/d1');
     await expect(savePushToken(ME, TOKEN)).resolves.toBe(false);
     expect(mockDb.log).toEqual([]);
+  });
+
+  test('Online and Offline answer at once, without waiting for a slow network', async () => {
+    mockDb.hang = true;
+    const seen: unknown[] = [];
+    const off = onOnlineChange((o) => seen.push(o));
+    const text = { online: { title: 'On', body: '' }, sharing: { title: 'Trip', body: '' } };
+    await expect(goOnline(ME, TOKEN, text)).resolves.toEqual({ ok: true, alerts: true });
+    await goOffline();
+    off();
+    expect(seen.map(Boolean)).toEqual([true, false]);
   });
 
   test('going offline keeps it (reminders and tests still reach him); logging out drops it', async () => {
