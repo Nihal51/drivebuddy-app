@@ -12,6 +12,7 @@
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { AlertTest } from '@drivebuddy/shared';
+import * as Application from 'expo-application';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, Linking, Platform, View } from 'react-native';
 
@@ -40,6 +41,14 @@ import { makeStyles, radius, space, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
 import { Button, type IconName } from './Button';
+
+/** Straight to this app's notification switches on Android (not App info, where he would have to find them). */
+const openNotificationSettings = () =>
+  Platform.OS === 'android'
+    ? Linking.sendIntent('android.settings.APP_NOTIFICATION_SETTINGS', [
+        { key: 'android.provider.extra.APP_PACKAGE', value: Application.applicationId ?? '' },
+      ]).catch(() => Linking.openSettings())
+    : Linking.openSettings();
 
 export function JobAlertsCard({
   driver,
@@ -100,7 +109,7 @@ export function JobAlertsCard({
 
   const allow = async () => {
     if (permission === 'blocked') {
-      void Linking.openSettings();
+      void openNotificationSettings();
       return;
     }
     setBusy('allow');

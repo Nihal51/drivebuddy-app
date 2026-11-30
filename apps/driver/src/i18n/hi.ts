@@ -37,9 +37,9 @@ export const hi: Messages = {
     title: 'राइड्स',
     home: 'होम',
     active: 'चालू राइड',
-    next: 'अगली राइड',
-    noActive: 'अभी कोई राइड नहीं',
-    noActiveBody: 'नए ऑफ़र और आपकी आने वाली सारी राइड्स "राइड्स" में हैं।',
+    noActive: 'अभी कोई चालू राइड नहीं',
+    noActiveBody:
+      'नए ऑफ़र और आने वाली राइड्स "राइड्स" में हैं। वहाँ राइड खोलें और "शुरू करें — निकल रहा हूँ" दबाएँ।',
     hello: (name) => `नमस्ते, ${name}`,
     empty: 'अभी कोई काम नहीं',
     emptyBody: 'जब ऑफ़िस आपको कोई बुकिंग देगा, वह यहाँ अपने आप दिखेगी।',
@@ -106,7 +106,7 @@ export const hi: Messages = {
     },
     batteryTitle: 'DriveBuddy को बैकग्राउंड में चलने दें',
     batteryBody:
-      'कुछ फ़ोन बैटरी बचाने के लिए अलर्ट रोक देते हैं। सेटिंग में Battery खोलें और DriveBuddy Driver के लिए "Unrestricted" (या "Don\'t optimise") चुनें।',
+      'कुछ फ़ोन बैटरी बचाने के लिए अलर्ट रोक देते हैं। नीचे का बटन दबाएँ, फिर:\n1. "Battery" (या "App battery usage") दबाएँ\n2. "Unrestricted" (या "Don\'t optimise") चुनें',
     batteryButton: 'ऐप की सेटिंग खोलें',
   },
 

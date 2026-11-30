@@ -129,20 +129,14 @@ export function sortJobs(jobs: Job[]): Job[] {
 }
 
 /**
- * Home's one ride: the one he is on (Left for pickup tapped, a tap still to
- * do), else the next one he has not started. A job with every tap done (an
- * outstation trip waiting for the office to close it) is neither. `taps`: his
- * taps per job id, null = none; undefined while any job's taps are loading.
+ * Home's one ride: the one he is on (Start tapped, a tap still to do). Rides
+ * not started yet, and a trip with every tap done (waiting for the office to
+ * close it), stay in Rides. `taps`: his taps per job id, null = none;
+ * undefined while any job's taps are loading.
  */
-export function activeRide(
-  jobs: Job[],
-  taps: Record<string, TripTaps | null>,
-): { job: Job; started: boolean } | null | undefined {
+export function activeRide(jobs: Job[], taps: Record<string, TripTaps | null>): Job | null | undefined {
   if (jobs.some((j) => !(j.id in taps))) return undefined;
-  const on = jobs.find((j) => taps[j.id]?.leftAt && nextTap(taps[j.id] ?? null, j.packageId) !== null);
-  if (on) return { job: on, started: true };
-  const next = jobs.find((j) => !taps[j.id]?.leftAt);
-  return next ? { job: next, started: false } : null;
+  return jobs.find((j) => taps[j.id]?.leftAt && nextTap(taps[j.id] ?? null, j.packageId) !== null) ?? null;
 }
 
 /** Directions to the pickup in Google Maps: to the pinned spot if there is one, else to the typed address. */

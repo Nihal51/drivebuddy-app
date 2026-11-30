@@ -17,6 +17,7 @@ import { useDriverAuth } from '@/auth/DriverAuth';
 import { AppText } from '@/components/AppText';
 import { Button, type IconName } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { PickupMap } from '@/components/PickupMap';
 import { Screen } from '@/components/Screen';
 import { type Job, confirmedForMe, navigateUrl, watchJob } from '@/data/jobs';
 import { type Offer, releaseCheck, releaseJob, watchOffer } from '@/data/offers';
@@ -409,6 +410,7 @@ export default function JobScreen() {
         <AppText variant="small" color={colors.textMuted}>
           {job.city}
         </AppText>
+        <PickupMap job={job} />
         <Button
           title={t.job.navigate}
           icon="map"

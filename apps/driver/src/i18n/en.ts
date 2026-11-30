@@ -41,9 +41,9 @@ export const en = {
     title: 'Rides',
     home: 'Home',
     active: 'Active ride',
-    next: 'Next ride',
-    noActive: 'No ride right now',
-    noActiveBody: 'New offers and all your upcoming rides are in Rides.',
+    noActive: 'No active ride',
+    noActiveBody:
+      'New offers and your upcoming rides are in Rides. Open a ride there and tap "Start — on my way".',
     hello: (name: string) => `Namaste, ${name}`,
     empty: 'No jobs right now',
     emptyBody: 'When the office assigns you a booking, it appears here by itself.',
@@ -111,7 +111,7 @@ export const en = {
     },
     batteryTitle: 'Allow DriveBuddy to run in the background',
     batteryBody:
-      'Some phones stop alerts to save battery. In the settings, open Battery and choose "Unrestricted" (or "Don\'t optimise") for DriveBuddy Driver.',
+      'Some phones stop alerts to save battery. Tap the button below, then:\n1. Tap "Battery" (or "App battery usage")\n2. Choose "Unrestricted" (or "Don\'t optimise")',
     batteryButton: 'Open app settings',
   },
 

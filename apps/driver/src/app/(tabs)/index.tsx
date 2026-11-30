@@ -1,7 +1,7 @@
 /**
- * Home: Online / Offline, job alerts, and only the ride he is on — or, when
- * he is on none, the next one (activeRide). New offers, the ones waiting for
- * the office's call and the rest of his rides are in Rides.
+ * Home: Online / Offline, job alerts, and only the ride he is on (activeRide),
+ * with the customer's pin on a map. New offers, the ones waiting for the
+ * office's call and the rides not started yet are in Rides.
  */
 
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -16,6 +16,7 @@ import { Card } from '@/components/Card';
 import { JobCard } from '@/components/JobCard';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { OffersSection } from '@/components/OffersSection';
+import { PickupMap } from '@/components/PickupMap';
 import { Screen } from '@/components/Screen';
 import { type Job, activeRide, watchJobs } from '@/data/jobs';
 import { type TripTaps, watchTripTaps } from '@/data/tripTaps';
@@ -101,7 +102,7 @@ function Home({ driver }: { driver: Driver }) {
       <OffersSection driver={driver} show="controls" />
 
       <AppText variant="heading" weight="heavy" style={{ marginTop: space.md }}>
-        {ride?.started === false ? t.jobs.next : t.jobs.active}
+        {t.jobs.active}
       </AppText>
       {failed ? (
         <Card tone="cream">
@@ -110,7 +111,10 @@ function Home({ driver }: { driver: Driver }) {
       ) : ride === undefined ? (
         <ActivityIndicator color={colors.amber} style={{ marginTop: space.lg }} />
       ) : ride ? (
-        <JobCard job={ride.job} sharing={sharing?.bookingId === ride.job.id} />
+        <>
+          <JobCard job={ride} sharing={sharing?.bookingId === ride.id} />
+          <PickupMap job={ride} />
+        </>
       ) : (
         <Card>
           <Ionicons name="car-outline" size={32} color={colors.textFaint} />
