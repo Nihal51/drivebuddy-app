@@ -127,6 +127,13 @@ export const hi: Messages = {
     closesIn: (seconds) => `${seconds} सेकंड में बंद होगा`,
   },
 
+  update: {
+    readyTitle: 'नया वर्ज़न तैयार है',
+    readyBody: 'नया DriveBuddy ड्राइवर पाने के लिए अपडेट दबाएँ।',
+    readyButton: 'अपडेट',
+    later: 'बाद में',
+  },
+
   earnings: {
     title: 'मेरी कमाई',
     owed: 'DriveBuddy पर आपका बाकी',

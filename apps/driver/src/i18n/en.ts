@@ -133,6 +133,13 @@ export const en = {
     closesIn: (seconds: number) => `Closes in ${seconds} s`,
   },
 
+  update: {
+    readyTitle: 'New version ready',
+    readyBody: 'Tap Update to get the latest DriveBuddy Driver.',
+    readyButton: 'Update',
+    later: 'Later',
+  },
+
   earnings: {
     title: 'My earnings',
     owed: 'DriveBuddy owes you',

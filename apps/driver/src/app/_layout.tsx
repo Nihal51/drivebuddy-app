@@ -10,9 +10,11 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DriverAuthProvider } from '@/auth/DriverAuth';
+import { UpdateBanner } from '@/components/UpdateBanner';
 import { I18nProvider, useI18n } from '@/i18n';
 import { configureNotifications } from '@/notifications/push';
 import { ThemeProvider, fonts, useTheme } from '@/theme';
@@ -43,6 +45,7 @@ export default function RootLayout() {
         <I18nProvider>
           <DriverAuthProvider>
             <AppStack />
+            {Platform.OS !== 'web' ? <UpdateBanner /> : null}
           </DriverAuthProvider>
         </I18nProvider>
       </ThemeProvider>
