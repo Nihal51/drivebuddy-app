@@ -110,6 +110,25 @@ export const hi: Messages = {
     batteryButton: 'ऐप की सेटिंग खोलें',
   },
 
+  setup: {
+    title: 'फ़ोन तैयार करें',
+    subtitle: 'ये 3 काम एक बार कर लें, ताकि ऐप बंद होने पर भी नए जॉब आप तक पहुँचें।',
+    backgroundTitle: 'DriveBuddy को बैकग्राउंड में चलने दें',
+    backgroundBody:
+      'बटन दबाएँ, फिर:\n1. "Battery" (या "App battery usage") दबाएँ\n2. "Unrestricted" (या "Don\'t optimise") चुनें\n3. यहाँ वापस आएँ',
+    backgroundButton: 'ऐप की सेटिंग खोलें',
+    alertsTitle: 'जॉब अलर्ट चालू करें',
+    alertsBody: 'नए जॉब नोटिफ़िकेशन से आते हैं। बटन दबाएँ, फिर "Allow" दबाएँ।',
+    alertsButton: 'जॉब अलर्ट चालू करें',
+    locationTitle: 'लोकेशन की अनुमति दें',
+    locationBody:
+      'जॉब के लिए ऑनलाइन होने और ट्रिप में ग्राहक को आपकी जगह दिखाने के लिए ज़रूरी है। बटन दबाएँ, फिर "While using the app" चुनें।',
+    locationButton: 'लोकेशन की अनुमति दें',
+    openSettings: 'सेटिंग खोलें',
+    done: 'हो गया ✓',
+    next: 'आगे बढ़ें',
+  },
+
   offers: {
     title: 'नए काम के ऑफ़र',
     youEarn: (amount) => `आपकी कमाई ${amount}`,

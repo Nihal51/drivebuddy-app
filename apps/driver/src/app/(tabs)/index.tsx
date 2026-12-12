@@ -19,6 +19,7 @@ import { OffersSection } from '@/components/OffersSection';
 import { PickupMap } from '@/components/PickupMap';
 import { Screen } from '@/components/Screen';
 import { type Job, activeRide, watchJobs } from '@/data/jobs';
+import { useSetupDone } from '@/data/setup';
 import { type TripTaps, watchTripTaps } from '@/data/tripTaps';
 import { env } from '@/env';
 import { useI18n } from '@/i18n';
@@ -29,7 +30,9 @@ import { makeStyles, space, useTheme } from '@/theme';
 export default function HomeScreen() {
   const { state } = useDriverAuth();
   const { colors } = useTheme();
-  if (state.status === 'loading') {
+  const setup = useSetupDone();
+  if (setup === false) return <Redirect href="/setup" />;
+  if (state.status === 'loading' || setup === null) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator color={colors.amber} />

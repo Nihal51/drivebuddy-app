@@ -14,6 +14,7 @@ import { Button } from '@/components/Button';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
+import { useSetupDone } from '@/data/setup';
 import { env } from '@/env';
 import { useI18n } from '@/i18n';
 import { loginErrorText, spacedPhone } from '@/i18n/format';
@@ -24,6 +25,7 @@ export default function LoginScreen() {
   const { colors } = useTheme();
   const styles = useStyles();
   const { state, logIn } = useDriverAuth();
+  const setup = useSetupDone();
 
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
@@ -32,6 +34,7 @@ export default function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const codeInput = useRef<TextInput>(null);
 
+  if (setup === false) return <Redirect href="/setup" />;
   if (state.status === 'in') return <Redirect href="/" />;
 
   const fail = (f: Failed) => setError(loginErrorText(t, f));

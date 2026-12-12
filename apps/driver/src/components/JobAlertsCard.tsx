@@ -3,7 +3,9 @@
  * reach this phone with the app closed — notifications allowed, signed up
  * (push token saved), online, what became of the last alert — with "Send me
  * a test alert", and on Android the battery setting that stops alerts on
- * many phones. data/alerts.ts has the why.
+ * many phones. data/alerts.ts has the why. While all is well it folds to one
+ * line ("Job alerts · Working"), so Home stays about going online and the ride;
+ * a tap opens the checks, and anything wrong opens them by itself.
  *
  * It also signs the phone up again at every app start: a token can change
  * (a reinstall, Android renewing it, the robot dropping one Expo said is
@@ -14,7 +16,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { AlertTest } from '@drivebuddy/shared';
 import * as Application from 'expo-application';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, Linking, Platform, View } from 'react-native';
+import { AppState, Linking, Platform, Pressable, View } from 'react-native';
 
 import type { Driver } from '@/auth/DriverAuth';
 import {
@@ -43,7 +45,7 @@ import { AppText } from './AppText';
 import { Button, type IconName } from './Button';
 
 /** Straight to this app's notification switches on Android (not App info, where he would have to find them). */
-const openNotificationSettings = () =>
+export const openNotificationSettings = () =>
   Platform.OS === 'android'
     ? Linking.sendIntent('android.settings.APP_NOTIFICATION_SETTINGS', [
         { key: 'android.provider.extra.APP_PACKAGE', value: Application.applicationId ?? '' },
@@ -70,6 +72,7 @@ export function JobAlertsCard({
   const [busy, setBusy] = useState<'allow' | 'test' | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [open, setOpen] = useState(false);
 
   /** Get this phone's token and save it where the robot looks; `ask` shows the phone's question first. */
   const signUp = useCallback(
@@ -133,10 +136,18 @@ export function JobAlertsCard({
     permission !== null &&
     alertsWork({ permission, signedUp, last: newest(last, view.kind === 'done' ? view.result : undefined) });
   const testLine = testText(t, view, now);
+  const folded = works && !open;
 
   return (
     <View style={styles.card} testID="job-alerts">
-      <View style={styles.row}>
+      <Pressable
+        style={styles.row}
+        disabled={!works}
+        onPress={() => setOpen((o) => !o)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: !folded }}
+        testID="alerts-toggle"
+      >
         <Ionicons name="notifications" size={20} color={colors.amberText} />
         <AppText variant="heading" weight="heavy" style={styles.flex}>
           {t.alerts.title}
@@ -148,99 +159,105 @@ export function JobAlertsCard({
             </AppText>
           </View>
         ) : null}
-      </View>
+        {works ? (
+          <Ionicons name={folded ? 'chevron-down' : 'chevron-up'} size={18} color={colors.textMuted} />
+        ) : null}
+      </Pressable>
+      {folded ? null : (
+        <>
+          {permission !== null ? (
+            <Line
+              state={permission === 'granted' ? 'ok' : 'bad'}
+              text={permission === 'granted' ? t.alerts.permissionOn : t.alerts.permissionOff}
+              testID="alerts-permission"
+            />
+          ) : null}
+          {permission === 'ask' || permission === 'blocked' ? (
+            <Button
+              title={permission === 'blocked' ? t.alerts.openSettings : t.alerts.allow}
+              icon="notifications-outline"
+              compact
+              loading={busy === 'allow'}
+              onPress={() => void allow()}
+              testID="alerts-allow"
+            />
+          ) : null}
 
-      {permission !== null ? (
-        <Line
-          state={permission === 'granted' ? 'ok' : 'bad'}
-          text={permission === 'granted' ? t.alerts.permissionOn : t.alerts.permissionOff}
-          testID="alerts-permission"
-        />
-      ) : null}
-      {permission === 'ask' || permission === 'blocked' ? (
-        <Button
-          title={permission === 'blocked' ? t.alerts.openSettings : t.alerts.allow}
-          icon="notifications-outline"
-          compact
-          loading={busy === 'allow'}
-          onPress={() => void allow()}
-          testID="alerts-allow"
-        />
-      ) : null}
-
-      <Line
-        state={signedUp ? 'ok' : 'bad'}
-        text={signedUp ? t.alerts.signedUp : t.alerts.notSignedUp}
-        testID="alerts-token"
-      />
-      {permission === 'granted' && !signedUp ? (
-        <Button
-          title={t.alerts.signUp}
-          icon="refresh"
-          variant="outline"
-          compact
-          loading={busy === 'allow'}
-          onPress={() => void allow()}
-          testID="alerts-signup"
-        />
-      ) : null}
-
-      <Line
-        state={online ? 'ok' : 'off'}
-        text={online ? t.alerts.onlineOn : t.alerts.onlineOff}
-        testID="alerts-online"
-      />
-      <Line
-        state={!last ? 'off' : last.ok ? 'ok' : 'bad'}
-        text={lastAlertText(t, last, now)}
-        testID="alerts-last"
-      />
-
-      {testLine ? (
-        <AppText
-          variant="small"
-          weight="bold"
-          color={view.kind === 'done' && !view.result.ok ? colors.danger : colors.textMuted}
-          testID="alerts-test-result"
-          accessibilityLiveRegion="polite"
-        >
-          {testLine}
-        </AppText>
-      ) : null}
-      {note ? (
-        <AppText variant="small" color={colors.amberText}>
-          {note}
-        </AppText>
-      ) : null}
-      <Button
-        title={t.alerts.test}
-        icon="paper-plane-outline"
-        variant="outline"
-        compact
-        loading={busy === 'test'}
-        disabled={!mayTest}
-        onPress={() => void sendTest()}
-        testID="alerts-test"
-      />
-
-      {Platform.OS === 'android' ? (
-        <View style={styles.battery}>
-          <AppText variant="small" weight="bold">
-            {t.alerts.batteryTitle}
-          </AppText>
-          <AppText variant="small" color={colors.textMuted}>
-            {t.alerts.batteryBody}
-          </AppText>
-          <Button
-            title={t.alerts.batteryButton}
-            icon="battery-charging-outline"
-            variant="ghost"
-            compact
-            onPress={() => void Linking.openSettings()}
-            testID="alerts-battery"
+          <Line
+            state={signedUp ? 'ok' : 'bad'}
+            text={signedUp ? t.alerts.signedUp : t.alerts.notSignedUp}
+            testID="alerts-token"
           />
-        </View>
-      ) : null}
+          {permission === 'granted' && !signedUp ? (
+            <Button
+              title={t.alerts.signUp}
+              icon="refresh"
+              variant="outline"
+              compact
+              loading={busy === 'allow'}
+              onPress={() => void allow()}
+              testID="alerts-signup"
+            />
+          ) : null}
+
+          <Line
+            state={online ? 'ok' : 'off'}
+            text={online ? t.alerts.onlineOn : t.alerts.onlineOff}
+            testID="alerts-online"
+          />
+          <Line
+            state={!last ? 'off' : last.ok ? 'ok' : 'bad'}
+            text={lastAlertText(t, last, now)}
+            testID="alerts-last"
+          />
+
+          {testLine ? (
+            <AppText
+              variant="small"
+              weight="bold"
+              color={view.kind === 'done' && !view.result.ok ? colors.danger : colors.textMuted}
+              testID="alerts-test-result"
+              accessibilityLiveRegion="polite"
+            >
+              {testLine}
+            </AppText>
+          ) : null}
+          {note ? (
+            <AppText variant="small" color={colors.amberText}>
+              {note}
+            </AppText>
+          ) : null}
+          <Button
+            title={t.alerts.test}
+            icon="paper-plane-outline"
+            variant="outline"
+            compact
+            loading={busy === 'test'}
+            disabled={!mayTest}
+            onPress={() => void sendTest()}
+            testID="alerts-test"
+          />
+
+          {Platform.OS === 'android' ? (
+            <View style={styles.battery}>
+              <AppText variant="small" weight="bold">
+                {t.alerts.batteryTitle}
+              </AppText>
+              <AppText variant="small" color={colors.textMuted}>
+                {t.alerts.batteryBody}
+              </AppText>
+              <Button
+                title={t.alerts.batteryButton}
+                icon="battery-charging-outline"
+                variant="ghost"
+                compact
+                onPress={() => void Linking.openSettings()}
+                testID="alerts-battery"
+              />
+            </View>
+          ) : null}
+        </>
+      )}
     </View>
   );
 }

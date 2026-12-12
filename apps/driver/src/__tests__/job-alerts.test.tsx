@@ -86,7 +86,7 @@ beforeEach(() => {
   mock.tokenAsked.mockClear();
 });
 
-test('at start: signs this phone up without asking, then says all is well', async () => {
+test('at start: signs this phone up without asking, then says all is well, folded to one line', async () => {
   await show();
   expect(mock.tokenAsked).toHaveBeenCalledWith('Job offers', false);
   expect(mock.save).toHaveBeenCalledWith(
@@ -98,6 +98,9 @@ test('at start: signs this phone up without asking, then says all is well', asyn
     mock.record(null);
   });
   expect(screen.getByText('Working')).toBeOnTheScreen();
+  // All well: one line on Home; a tap shows the checks.
+  expect(screen.queryByText('Notifications allowed')).toBeNull();
+  await fireEvent.press(screen.getByTestId('alerts-toggle'));
   expect(screen.getByText('Notifications allowed')).toBeOnTheScreen();
   expect(screen.getByText('Signed up for alerts on this phone')).toBeOnTheScreen();
   expect(screen.getByText('Offline — go online to get new job alerts')).toBeOnTheScreen();

@@ -115,6 +115,25 @@ export const en = {
     batteryButton: 'Open app settings',
   },
 
+  setup: {
+    title: 'Set up your phone',
+    subtitle: 'Do these 3 steps once, so new jobs reach you even when the app is closed.',
+    backgroundTitle: 'Let DriveBuddy run in the background',
+    backgroundBody:
+      'Tap the button, then:\n1. Tap "Battery" (or "App battery usage")\n2. Choose "Unrestricted" (or "Don\'t optimise")\n3. Come back here',
+    backgroundButton: 'Open app settings',
+    alertsTitle: 'Allow job alerts',
+    alertsBody: 'New jobs come as notifications. Tap the button, then tap "Allow".',
+    alertsButton: 'Allow job alerts',
+    locationTitle: 'Allow location',
+    locationBody:
+      'Needed to go online for jobs and to show the customer where you are on a trip. Tap the button, then choose "While using the app".',
+    locationButton: 'Allow location',
+    openSettings: 'Open settings',
+    done: 'Done ✓',
+    next: 'Continue',
+  },
+
   offers: {
     title: 'New job offers',
     youEarn: (amount: string) => `You earn ${amount}`,
