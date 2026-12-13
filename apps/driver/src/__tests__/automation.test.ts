@@ -1,5 +1,5 @@
 import { cleanUpi, isUpi, toMyRecord } from '@/data/me';
-import { earningsOf, mergeOffers, releaseCheck, toOffer } from '@/data/offers';
+import { earningsOf, mergeOffers, releaseCheck, staleOffer, toOffer } from '@/data/offers';
 import { jobButtons, nextTap, tapCheck, tapSteps, tapTimes, toTripTaps } from '@/data/tripTaps';
 import { failureOf, within } from '@/data/write';
 
@@ -152,10 +152,13 @@ describe('offers for nearby cities', () => {
   });
 
   test('the new and the old query are merged: each offer once, soonest first', () => {
-    const merged = mergeOffers([
-      [o('x', { when: '2026-11-20T18:00', cities: ['Raipur'] }), o('y', { when: '2026-11-20T09:00' })],
-      [o('x', { when: '2026-11-20T18:00' }), o('z', { when: '2026-11-20T12:00' })],
-    ]);
+    const merged = mergeOffers(
+      [
+        [o('x', { when: '2026-11-20T18:00', cities: ['Raipur'] }), o('y', { when: '2026-11-20T09:00' })],
+        [o('x', { when: '2026-11-20T18:00' }), o('z', { when: '2026-11-20T12:00' })],
+      ],
+      Date.parse('2026-11-20T00:00:00Z'),
+    );
     expect(merged?.map((x) => x.id)).toEqual(['y', 'z', 'x']);
   });
 
@@ -168,6 +171,23 @@ describe('offers for nearby cities', () => {
 
   test('an offer that is no longer open drops out', () => {
     expect(mergeOffers([[o('a', { status: 'taken' }), o('b')], []])?.map((x) => x.id)).toEqual(['b']);
+  });
+
+  test('an offer 2 hours past its job time drops out, so it never pops up', () => {
+    const now = Date.parse('2026-12-13T10:00:00Z'); // 3:30 pm in India
+    const asap = (minutesAgo: number) => ({ createdAt: new Date(now - minutesAgo * 60_000) });
+    expect(staleOffer({ when: '2026-11-30T13:40' }, now)).toBe(true);
+    expect(staleOffer({ when: '2026-12-13T13:29' }, now)).toBe(true);
+    expect(staleOffer({ when: '2026-12-13T13:31' }, now)).toBe(false);
+    expect(staleOffer({ when: '2026-12-14T09:00' }, now)).toBe(false);
+    expect(staleOffer({ when: '', ...asap(180) }, now)).toBe(true);
+    expect(staleOffer({ when: '', ...asap(60) }, now)).toBe(false);
+    expect(staleOffer({ when: '' }, now)).toBe(false);
+    const list = mergeOffers(
+      [[o('old', { when: '2026-11-30T13:40' }), o('soon', { when: '2026-12-13T18:00' })]],
+      now,
+    );
+    expect(list?.map((x) => x.id)).toEqual(['soon']);
   });
 });
 

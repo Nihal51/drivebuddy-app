@@ -55,6 +55,8 @@ export type Offer = {
   paidAt?: Date;
   /** Rupees the customer paid him in cash for this job (robot only); 0 = none. */
   cashCollected: number;
+  /** When it was offered: the job's time for an "as soon as possible" one (staleOffer). */
+  createdAt?: Date;
 };
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -82,6 +84,7 @@ export function toOffer(id: string, d: Record<string, unknown>): Offer {
     done: d.done === true,
     paid: d.paid === true,
     paidAt: toDate(d.paidAt),
+    createdAt: toDate(d.createdAt),
     cashCollected:
       typeof d.cashCollected === 'number' && Number.isInteger(d.cashCollected) && d.cashCollected > 0
         ? d.cashCollected
@@ -138,16 +141,30 @@ export const cashOwed = (e: Pick<Earnings, 'net'>): number => Math.max(0, -e.net
  */
 export const overCashLimit = (e: Pick<Earnings, 'net'>, limit: number): boolean => cashOwed(e) > limit;
 
+/** An open offer this long past its job time is old: never listed or popped up (the robot closes it too). */
+export const STALE_OFFER_MS = 2 * 60 * 60 * 1000;
+
+/** The job's time has passed by more than STALE_OFFER_MS. `when` is India time, "2026-11-30T13:40"; '' = as soon as possible, counted from when it was offered. */
+export function staleOffer(o: Pick<Offer, 'when' | 'createdAt'>, now: number): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(o.when);
+  const start = m
+    ? Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, +m[4]!, +m[5]!) - 330 * 60_000
+    : o.createdAt?.getTime();
+  return start !== undefined && now - start > STALE_OFFER_MS;
+}
+
 /**
- * Several live lists of the same offers → one, each offer once, soonest first.
- * `undefined` = that list has not loaded yet, null = it could not be read; the
- * result is null only when none could be read.
+ * Several live lists of the same offers → one, each offer once, soonest first,
+ * without old ones (staleOffer). `undefined` = that list has not loaded yet,
+ * null = it could not be read; the result is null only when none could be read.
  */
-export function mergeOffers(lists: (Offer[] | null | undefined)[]): Offer[] | null {
+export function mergeOffers(lists: (Offer[] | null | undefined)[], now: number = Date.now()): Offer[] | null {
   if (lists.length && lists.every((l) => l === null)) return null;
   const byId = new Map<string, Offer>();
   for (const list of lists) for (const o of list ?? []) if (!byId.has(o.id)) byId.set(o.id, o);
-  return [...byId.values()].filter((o) => o.status === 'open').sort((a, b) => a.when.localeCompare(b.when));
+  return [...byId.values()]
+    .filter((o) => o.status === 'open' && !staleOffer(o, now))
+    .sort((a, b) => a.when.localeCompare(b.when));
 }
 
 /**
