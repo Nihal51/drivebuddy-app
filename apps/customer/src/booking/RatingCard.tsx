@@ -27,8 +27,8 @@ const STARS = [1, 2, 3, 4, 5] as const;
 /**
  * Rate the driver after the job (spec item 7): 1–5 stars and an optional
  * comment → ratings/{bookingId}, created once. The screen shows it only when
- * canRate. A 5-star rating is followed by the Google review link, when the
- * site has one.
+ * canRate. Any rating is followed by the Google review link, when the site has
+ * one: Google does not allow asking only the happy ones.
  */
 export function RatingCard({ booking, uid }: { booking: Booking; uid: string }) {
   const { t } = useI18n();
@@ -85,7 +85,7 @@ export function RatingCard({ booking, uid }: { booking: Booking; uid: string }) 
   }
 
   if (phase.kind === 'thanks' || phase.kind === 'already') {
-    const askGoogle = phase.kind === 'thanks' && phase.stars === 5 && Boolean(config.google.writeReview);
+    const askGoogle = phase.kind === 'thanks' && phase.stars > 0 && Boolean(config.google.writeReview);
     return (
       <Card tone="cream">
         <View style={styles.row}>

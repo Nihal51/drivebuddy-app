@@ -1115,14 +1115,14 @@ describe('Booking detail', () => {
       });
     });
 
-    test('rating the driver: 5 stars, a comment, then the Google review link', async () => {
+    test('rating the driver: any stars, a comment, then the Google review link', async () => {
       await show({ ...BASE, status: 'completed', assignedDriver: DRIVER });
       expect(await screen.findByText('How was Suresh?')).toBeOnTheScreen();
       expect(ratingState).toHaveBeenCalledWith('b2');
-      await fireEvent.press(screen.getByTestId('star-5'));
+      await fireEvent.press(screen.getByTestId('star-2'));
       await fireEvent.changeText(screen.getByLabelText('Anything to tell us?'), 'On time, drove well');
       await fireEvent.press(screen.getByTestId('send-rating'));
-      expect(submitRating).toHaveBeenCalledWith('b2', 5, 'On time, drove well', 'd1', 'u1');
+      expect(submitRating).toHaveBeenCalledWith('b2', 2, 'On time, drove well', 'd1', 'u1');
       expect(await screen.findByText('Thanks for your rating!')).toBeOnTheScreen();
       expect(screen.getByTestId('google-review')).toBeOnTheScreen();
     });
@@ -1136,12 +1136,12 @@ describe('Booking detail', () => {
       expect(screen.queryByTestId('google-review')).toBeNull();
     });
 
-    test('rated before on this phone: just thanks', async () => {
+    test('rated before on this phone: thanks and the Google link', async () => {
       (ratedOnPhone as jest.Mock).mockResolvedValueOnce(4);
       await show({ ...BASE, status: 'completed', assignedDriver: DRIVER });
       expect(await screen.findByText('Thanks for your rating!')).toBeOnTheScreen();
       expect(ratingState).not.toHaveBeenCalled();
-      expect(screen.queryByTestId('google-review')).toBeNull();
+      expect(screen.getByTestId('google-review')).toBeOnTheScreen();
     });
   });
 });

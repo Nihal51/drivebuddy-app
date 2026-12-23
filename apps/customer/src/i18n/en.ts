@@ -491,7 +491,7 @@ export const en = {
     help: 'Questions about this booking?',
     helpMessage: (ref: string) => `Hi DriveBuddy, about my booking ${ref}: `,
     notFound: 'We could not find this booking.',
-    reviewTitle: 'Happy with your driver?',
+    reviewTitle: 'How was your driver?',
     reviewBody: 'A Google review helps other families find a driver they can trust.',
     reviewButton: 'Write a review',
     instant: 'Confirmed instantly — no call needed. We are finding your driver.',
@@ -567,7 +567,7 @@ export const en = {
       thanks: 'Thanks for your rating!',
       already: 'Thanks, already rated',
       error: 'Could not send. Check your internet and try again.',
-      googleAsk: 'Glad you loved it! Would you say so on Google? It takes 30 seconds.',
+      googleAsk: 'Would you share it on Google too? Pick your stars and press Post.',
     },
   },
 
