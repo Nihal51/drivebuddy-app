@@ -202,7 +202,8 @@ export const en = {
     place: 'City or town',
     placePlaceholder: 'e.g. Jaipur',
     daysRound: 'Days of the trip',
-    daysOneWay: 'Driving days',
+    daysOneWay:
+      'The driver drops you or the car and goes home. Need him to stay with you? Choose Outstation.',
     daysHint: (min: number) => `At least ${min} for this distance — add days to stay or stop on the way.`,
     daysHintUnknown: 'How many days you need the driver.',
     fewer: 'One day less',

@@ -594,30 +594,41 @@ describe('Booking, step by step', () => {
     await fireEvent.press(screen.getByTestId('trip-nonstop'));
     await fireEvent.press(screen.getByTestId('dest-nagpur'));
 
-    // A day's stop on the way: he is away 37 h — 24 h + 13 h × ₹130 (₹1,690, under a day).
-    await fireEvent.press(screen.getByTestId('days-plus'));
-    expect(screen.getByTestId('days-value')).toHaveTextContent('2');
-    expect(screen.getByTestId('trip-estimate')).toHaveTextContent('₹3,390');
+    // No days to choose: a driver who stays is an outstation trip.
+    expect(screen.queryByTestId('days-plus')).toBeNull();
+    expect(screen.getByTestId('one-way-hint')).toHaveTextContent(/Choose Outstation/);
 
     await fireEvent.changeText(screen.getByTestId('field-pickup'), 'Shankar Nagar, Raipur');
     await next();
-    expect(screen.getByTestId('booking-summary')).toHaveTextContent(/Raipur → Nagpur · 2 days/);
-    expect(screen.getByTestId('booking-summary')).toHaveTextContent(/₹3,390/);
+    expect(screen.getByTestId('booking-summary')).toHaveTextContent(/Raipur → Nagpur · 1 day/);
+    expect(screen.getByTestId('booking-summary')).toHaveTextContent(/₹1,700/);
     await fireEvent.changeText(screen.getByTestId('field-name'), 'Ravi Sharma');
     await fireEvent.changeText(screen.getByTestId('field-phone'), '9876543210');
     await fireEvent.press(screen.getByTestId('submit-booking'));
     const [input, , opts] = mockedSubmit.mock.calls[0];
-    expect(input).toMatchObject({ packageId: 'one-way-drop', destId: 'nagpur', days: '2' });
+    expect(input).toMatchObject({ packageId: 'one-way-drop', destId: 'nagpur' });
     expect(opts.trip).toEqual({
       to: 'Nagpur',
       destId: 'nagpur',
       kind: 'one-way',
       km: 284,
-      days: 2,
+      days: 1,
       returnHours: 8,
-      estFrom: 3390,
-      estTo: 3390,
+      estFrom: 1700,
+      estTo: 1700,
     });
+  });
+
+  test('days chosen for an outstation trip do not make a one-way drop cheaper than staying', async () => {
+    await openBooking({ package: 'outstation' });
+    await fireEvent.press(screen.getByTestId('city-Raipur'));
+    await fireEvent.press(screen.getByTestId('dest-nagpur'));
+    for (let i = 0; i < 3; i++) await fireEvent.press(screen.getByTestId('days-plus'));
+    expect(screen.getByTestId('days-value')).toHaveTextContent('4');
+    expect(screen.getByTestId('trip-estimate')).toHaveTextContent('₹6,800');
+    await fireEvent.press(screen.getByTestId('change-service'));
+    await fireEvent.press(screen.getByTestId('tile-drop'));
+    expect(screen.getByTestId('trip-estimate')).toHaveTextContent('₹1,700');
   });
 
   test('a trip needs a destination; a place not in the list is typed in', async () => {

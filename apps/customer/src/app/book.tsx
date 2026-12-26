@@ -194,7 +194,8 @@ function BookingWizard({
           values.packageId,
           values.city,
           destination,
-          Number(values.days) || 0,
+          // One-way: always the days the drive needs. A driver who stays is an outstation trip.
+          values.packageId === 'outstation' ? Number(values.days) || 0 : 0,
           {
             hour: startParts.hour + startParts.minute / 60,
             // The weekday only when a day was picked.

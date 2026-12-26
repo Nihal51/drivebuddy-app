@@ -202,35 +202,41 @@ export function TripSection({
         />
       ) : null}
 
-      <View style={styles.daysRow}>
-        <View style={styles.flex}>
-          <AppText variant="small" weight="bold">
-            {round ? t.trip.daysRound : t.trip.daysOneWay}
-          </AppText>
-          <AppText variant="tiny" color={colors.textMuted}>
-            {plan.km ? t.trip.daysHint(plan.minDays) : t.trip.daysHintUnknown}
-          </AppText>
+      {round ? (
+        <View style={styles.daysRow}>
+          <View style={styles.flex}>
+            <AppText variant="small" weight="bold">
+              {t.trip.daysRound}
+            </AppText>
+            <AppText variant="tiny" color={colors.textMuted}>
+              {plan.km ? t.trip.daysHint(plan.minDays) : t.trip.daysHintUnknown}
+            </AppText>
+          </View>
+          <View style={styles.stepper}>
+            <StepButton
+              icon="remove"
+              label={t.trip.fewer}
+              disabled={plan.days <= plan.minDays}
+              onPress={() => setDays(plan.days - 1)}
+              testID="days-minus"
+            />
+            <AppText variant="heading" weight="heavy" style={styles.dayCount} testID="days-value">
+              {plan.days}
+            </AppText>
+            <StepButton
+              icon="add"
+              label={t.trip.more}
+              disabled={plan.days >= 60}
+              onPress={() => setDays(plan.days + 1)}
+              testID="days-plus"
+            />
+          </View>
         </View>
-        <View style={styles.stepper}>
-          <StepButton
-            icon="remove"
-            label={t.trip.fewer}
-            disabled={plan.days <= plan.minDays}
-            onPress={() => setDays(plan.days - 1)}
-            testID="days-minus"
-          />
-          <AppText variant="heading" weight="heavy" style={styles.dayCount} testID="days-value">
-            {plan.days}
-          </AppText>
-          <StepButton
-            icon="add"
-            label={t.trip.more}
-            disabled={plan.days >= 60}
-            onPress={() => setDays(plan.days + 1)}
-            testID="days-plus"
-          />
-        </View>
-      </View>
+      ) : (
+        <AppText variant="small" color={colors.textMuted} testID="one-way-hint">
+          {t.trip.daysOneWay}
+        </AppText>
+      )}
       {error('days') ? (
         <AppText variant="small" color={colors.danger}>
           {error('days')}

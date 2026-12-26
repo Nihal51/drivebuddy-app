@@ -191,7 +191,7 @@ export const hi: Messages = {
     place: 'शहर या कस्बा',
     placePlaceholder: 'जैसे जयपुर',
     daysRound: 'ट्रिप कितने दिन की',
-    daysOneWay: 'ड्राइविंग के दिन',
+    daysOneWay: 'ड्राइवर आपको या कार को छोड़कर वापस चला जाता है। उसे साथ रोकना है? आउटस्टेशन चुनें।',
     daysHint: (min: number) => `इस दूरी के लिए कम से कम ${min} — रुकना हो तो दिन बढ़ाएँ।`,
     daysHintUnknown: 'ड्राइवर कितने दिन चाहिए।',
     fewer: 'एक दिन कम',

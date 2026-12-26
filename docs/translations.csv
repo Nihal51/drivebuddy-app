@@ -137,7 +137,7 @@
 "trip.place","City or town","शहर या कस्बा",""
 "trip.placePlaceholder","e.g. Jaipur","जैसे जयपुर",""
 "trip.daysRound","Days of the trip","ट्रिप कितने दिन की",""
-"trip.daysOneWay","Driving days","ड्राइविंग के दिन",""
+"trip.daysOneWay","The driver drops you or the car and goes home. Need him to stay with you? Choose Outstation.","ड्राइवर आपको या कार को छोड़कर वापस चला जाता है। उसे साथ रोकना है? आउटस्टेशन चुनें।",""
 "trip.daysHint","At least {1} for this distance — add days to stay or stop on the way.","इस दूरी के लिए कम से कम {1} — रुकना हो तो दिन बढ़ाएँ।",""
 "trip.daysHintUnknown","How many days you need the driver.","ड्राइवर कितने दिन चाहिए।",""
 "trip.fewer","One day less","एक दिन कम",""
