@@ -60,7 +60,7 @@ const whole = (v: unknown): number | null =>
 
 /**
  * The night charge of a 1, 3, 8 or 12 hour booking, 0 if none (the robot's touchesNight): once,
- * when any of the booked hours is between 8 PM and 6 AM. The night driver's price has it already.
+ * when any of the booked hours is between 12 AM and 5 AM. The night driver's price has it already.
  */
 export function nightExtraFor(
   config: Pick<AppConfig, 'prices'>,
@@ -71,7 +71,7 @@ export function nightExtraFor(
   if (!hours || startMs === undefined) return 0;
   const { hour, minute } = istParts(startMs);
   const from = hour * 60 + minute;
-  return from < 6 * 60 || from + hours * 60 > 20 * 60 ? (config.prices.nightExtra ?? 0) : 0;
+  return from < 5 * 60 || from + hours * 60 > 24 * 60 ? (config.prices.nightExtra ?? 0) : 0;
 }
 
 /**

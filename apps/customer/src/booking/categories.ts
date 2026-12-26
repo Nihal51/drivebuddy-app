@@ -21,7 +21,8 @@ export const CATEGORIES = [
   { id: 'day', icon: 'sunny', packages: ['local-full-day'] },
   { id: 'drop', icon: 'car', packages: ['one-way-drop'] },
   { id: 'outstation', icon: 'map', packages: ['outstation'] },
-  { id: 'night', icon: 'moon', packages: ['night-driver'] },
+  // By the hour: night-driver is one price for 12 AM to 5 AM, too much for a drive home at 9 PM.
+  { id: 'night', icon: 'moon', packages: ['1-hour-300', '3-hours-600'] },
   { id: 'monthly', icon: 'calendar', packages: ['monthly-basic', 'monthly-premium'] },
   { id: 'wedding', icon: 'sparkles', packages: ['wedding-event'] },
   { id: 'hospital', icon: 'medkit', packages: ['medical-emergency'] },
@@ -45,6 +46,7 @@ export const categoryPackages = (config: AppConfig, category: Category): Package
 export function categoryPrice(t: Messages, config: AppConfig, category: Category): string {
   switch (category.id) {
     case 'hourly':
+    case 'night':
       return t.price.from(rupees(Math.min(config.prices.oneHour, config.prices.threeHours)));
     case 'monthly':
       return t.price.monthlyFrom(rupees(config.monthly.basic.from));

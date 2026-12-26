@@ -132,7 +132,7 @@ export const en = {
     priority: 'Priority',
     byDistance: 'By the driver’s time',
     quote: 'Quote on call',
-    nightHint: (extra: string) => `After 8 PM or before 6 AM: ${extra} extra`,
+    nightHint: (extra: string) => `Between 12 AM and 5 AM: ${extra} extra`,
     withNight: (price: string, extra: string) => `${price} + ${extra} for the night`,
   },
 

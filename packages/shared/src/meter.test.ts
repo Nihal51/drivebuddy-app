@@ -105,25 +105,25 @@ describe('local jobs', () => {
   });
 
   // The website's own cases (scripts/automation.test.mjs there): the app, the site and the robot must agree.
-  test('the night charge: once, when any booked hour is between 8 PM and 6 AM', () => {
+  test('the night charge: once, when any booked hour is between 12 AM and 5 AM', () => {
     const config = { ...CONFIG, prices: { ...CONFIG.prices, nightExtra: 300 } };
     const extra = (id: Parameters<typeof nightExtraFor>[1], time: string) =>
       nightExtraFor(config, id, tripInstant(`2026-12-27T${time}`)?.getTime());
-    expect(extra('3-hours-600', '19:00')).toBe(300);
-    expect(extra('3-hours-600', '17:00')).toBe(0); // ends at 8 PM sharp
-    expect(extra('local-full-day', '14:00')).toBe(300);
-    expect(extra('local-full-day', '12:00')).toBe(0);
-    expect(extra('local-12-hours', '09:00')).toBe(300);
-    expect(extra('1-hour-300', '05:30')).toBe(300);
-    expect(extra('1-hour-300', '06:00')).toBe(0);
+    expect(extra('3-hours-600', '22:00')).toBe(300);
+    expect(extra('3-hours-600', '21:00')).toBe(0); // ends at 12 AM sharp
+    expect(extra('local-full-day', '17:00')).toBe(300);
+    expect(extra('local-full-day', '16:00')).toBe(0);
+    expect(extra('local-12-hours', '13:00')).toBe(300);
+    expect(extra('1-hour-300', '04:30')).toBe(300);
+    expect(extra('1-hour-300', '05:00')).toBe(0);
     expect(extra('night-driver', '22:00')).toBe(0); // its price has it already
     expect(extra('outstation', '22:00')).toBe(0);
     expect(nightExtraFor(CONFIG, '3-hours-600', tripInstant('2026-12-27T22:00')?.getTime())).toBe(0); // older site
 
     const price = (more: Record<string, unknown>) => localPackagePrice(local('3-hours-600', more), config);
-    expect(price({ preferredTime: '2026-12-27T19:00' })).toBe(900);
+    expect(price({ preferredTime: '2026-12-27T22:00' })).toBe(900);
     expect(price({ createdAt: ts('2026-12-26T18:00:00Z') })).toBe(900); // as soon as possible, booked at 11:30 PM
-    expect(price({ preferredTime: '2026-12-27T19:00', quote: QUOTE(650) })).toBe(650); // agreed: nothing added
+    expect(price({ preferredTime: '2026-12-27T22:00', quote: QUOTE(650) })).toBe(650); // agreed: nothing added
   });
 
   test('no Arrived yet, or not a local package: no meter', () => {

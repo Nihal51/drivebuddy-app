@@ -45,7 +45,7 @@ export type AppConfig = {
     nightFrom: number;
     /**
      * Added once to 1, 3, 8 or 12 hours in the city when any of the booked time is
-     * between 8 PM and 6 AM (26 Dec 2026). Absent in older website files: no charge.
+     * between 12 AM and 5 AM (27 Dec 2026). Absent in older website files: no charge.
      */
     nightExtra?: number;
     /** Each hour a local job runs past its package (the robot bills it from the driver's taps). */
