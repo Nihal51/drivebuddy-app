@@ -408,6 +408,7 @@ describe('Booking, step by step', () => {
     };
     mockedSubmit.mockResolvedValue({ ok: true, id: 'b9' });
     await openBooking({ package: 'one-way-drop', dest: 'bengaluru' });
+    await fireEvent.press(screen.getByTestId('trip-details'));
     await fireEvent.press(screen.getByTestId('city-Raipur'));
     // He drops the car 51.4 h after the start, waits 20 h and rides 26 h: home after 98 h —
     // 4 × 24 h × ₹1,750 = ₹7,000, and 2 h past them × ₹130 = ₹260.
@@ -464,6 +465,7 @@ describe('Booking, step by step', () => {
       mockTrains.answer = noTrains;
       mockedSubmit.mockResolvedValue({ ok: true, id: 'b11' });
       await openBooking({ package: 'one-way-drop', city: 'Raipur', dest: 'ranchi' }, { config: V4 });
+      await fireEvent.press(screen.getByTestId('trip-details'));
       expect(screen.getByTestId('trip-estimate')).toHaveTextContent('₹3,350');
       expect(screen.getByTestId('trip-v4-drive')).toHaveTextContent(/Drive 616\skm.*₹2,627/);
       expect(screen.queryByTestId('trip-v4-nights')).toBeNull();
@@ -522,6 +524,7 @@ describe('Booking, step by step', () => {
       };
       const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
       await openBooking({ package: 'one-way-drop', city: 'Raipur', dest: 'ranchi' }, { config: V4 });
+      await fireEvent.press(screen.getByTestId('trip-details'));
       expect(screen.getByTestId('trip-estimate')).toHaveTextContent('₹2,650');
       expect(screen.getByTestId('trip-v4-wait')).toHaveTextContent(
         /Train wait about 2 h \(the train you picked\): free \(the first 4 h\)/,
@@ -537,6 +540,7 @@ describe('Booking, step by step', () => {
     test('Nagpur, 284 km: no wait line, "No charge for his wait at this distance"', async () => {
       mockTrains.answer = noTrains;
       await openBooking({ package: 'one-way-drop', city: 'Raipur', dest: 'nagpur' }, { config: V4 });
+      await fireEvent.press(screen.getByTestId('trip-details'));
       expect(screen.getByTestId('trip-estimate')).toHaveTextContent('₹1,700');
       expect(screen.queryByTestId('trip-v4-wait')).toBeNull();
       expect(screen.getByTestId('trip-v4-note')).toHaveTextContent(
@@ -547,6 +551,7 @@ describe('Booking, step by step', () => {
     test('Bengaluru: 2 nights on the road, the drive in whole rupees → ₹6,200', async () => {
       mockTrains.answer = noTrains;
       await openBooking({ package: 'one-way-drop', city: 'Raipur', dest: 'bengaluru' }, { config: V4 });
+      await fireEvent.press(screen.getByTestId('trip-details'));
       expect(screen.getByTestId('trip-estimate')).toHaveTextContent('₹6,200');
       expect(screen.getByTestId('trip-v4-drive')).toHaveTextContent(/Drive 1,370\skm.*₹5,078/);
       expect(screen.getByTestId('trip-v4-nights')).toHaveTextContent(/2 nights on the road × ₹300.*₹600/);
@@ -562,6 +567,12 @@ describe('Booking, step by step', () => {
     await fireEvent.press(screen.getByTestId('dest-nagpur'));
     // About 13 h away (6 h driving, the route's average 2.5 h wait and 4.75 h home): one 24-hour block, ₹1,700.
     expect(screen.getByTestId('trip-estimate')).toHaveTextContent('₹1,700');
+    // Only the price, the route and what costs extra, until "See full details".
+    expect(screen.getByTestId('trip-extras')).toHaveTextContent(/his ticket home/);
+    expect(screen.queryByTestId('trip-time-days')).toBeNull();
+    expect(screen.queryByTestId('trip-timeline')).toBeNull();
+    expect(screen.queryByTestId('trip-explainer')).toBeNull();
+    await fireEvent.press(screen.getByTestId('trip-details'));
     expect(screen.getByText(/the driver is away about 13 h/)).toBeOnTheScreen();
     expect(screen.getByTestId('trip-time-days')).toHaveTextContent(
       /1 × 24 h of the driver’s time × ₹1,700.*₹1,700/,
@@ -678,6 +689,7 @@ describe('Booking, step by step', () => {
     };
     mockedSubmit.mockResolvedValue({ ok: true, id: 'b12' });
     await openBooking({ package: 'one-way-drop', city: 'Raipur' }, { config });
+    await fireEvent.press(screen.getByTestId('trip-details'));
     // An old name: our Prayagraj, with its state and measured km.
     await fireEvent.changeText(screen.getByTestId('trip-search'), 'allahabad');
     expect(screen.getByTestId('dest-prayagraj')).toHaveTextContent(

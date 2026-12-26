@@ -309,7 +309,10 @@ function Estimate({
     return q < 1 ? t.trip.hm(0, Math.max(1, Math.round(h * 60))) : t.trip.hm(Math.floor(q), (q % 1) * 60);
   };
 
+  // The price first; how it is worked out opens on "See full details" (as on the website).
+  const [more, setMore] = useState(false);
   let body: ReactNode;
+  let details: ReactNode = null;
   if (!values.city) {
     body = <AppText color={colors.textMuted}>{t.trip.chooseCity}</AppText>;
   } else if (values.destId === ELSEWHERE) {
@@ -349,9 +352,31 @@ function Estimate({
           {rupeeRange(plan.est)}
         </AppText>
         <AppText variant="small" color={colors.textMuted}>
-          {t.trip.route(from, placeName(t, plan.dest), kmText(t, plan.km))} ·{' '}
-          {time ? t.trip.awayAbout(time.hours) : tripDays(t, plan)}
+          {t.trip.route(from, placeName(t, plan.dest), kmText(t, plan.km))}
+          {oneWay ? '' : ` · ${t.trip.days(plan.days)}`}
         </AppText>
+        {plan.local ? (
+          <View style={styles.tip}>
+            <AppText variant="small">
+              {t.trip.localTip(
+                placeName(t, plan.dest),
+                kmText(t, plan.km),
+                rupees(config.prices.threeHours),
+                rupeeRange(config.prices.fullDay),
+              )}
+            </AppText>
+            <LocalLink onPress={onUseLocal} />
+          </View>
+        ) : null}
+      </>
+    );
+    details = (
+      <>
+        {oneWay ? (
+          <AppText variant="small" color={colors.textMuted}>
+            {time ? t.trip.awayAbout(time.hours) : tripDays(t, plan)}
+          </AppText>
+        ) : null}
         {plan.dest.id ? null : (
           // A place from the map, not one of ours: its km is an estimate.
           <AppText variant="tiny" color={colors.textMuted} testID="trip-from-map">
@@ -464,19 +489,6 @@ function Estimate({
         {oneWay && rail.status !== 'off' ? (
           <TrainsHome rail={rail} hasHubs={Boolean(plan.dest.rail?.hubs.length)} />
         ) : null}
-        {plan.local ? (
-          <View style={styles.tip}>
-            <AppText variant="small">
-              {t.trip.localTip(
-                placeName(t, plan.dest),
-                kmText(t, plan.km),
-                rupees(config.prices.threeHours),
-                rupeeRange(config.prices.fullDay),
-              )}
-            </AppText>
-            <LocalLink onPress={onUseLocal} />
-          </View>
-        ) : null}
       </>
     );
   }
@@ -484,7 +496,24 @@ function Estimate({
   return (
     <View style={styles.estimate} accessibilityLiveRegion="polite">
       {body}
-      {oneWay ? (
+      <AppText variant="small" color={colors.textMuted} testID="trip-extras">
+        {oneWay ? t.trip.extrasOneWay : t.trip.extras}
+      </AppText>
+      <Pressable
+        onPress={() => setMore((open) => !open)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: more }}
+        hitSlop={8}
+        style={styles.moreRow}
+        testID="trip-details"
+      >
+        <AppText variant="small" weight="bold" color={colors.amberText}>
+          {more ? t.trip.hideDetails : t.trip.seeDetails}
+        </AppText>
+        <Ionicons name={more ? 'chevron-up' : 'chevron-down'} size={18} color={colors.amberText} />
+      </Pressable>
+      {more ? details : null}
+      {more && oneWay ? (
         // How the time is counted, in simple words (as the website's estimate card).
         <View style={styles.lines} testID="trip-explainer">
           <AppText variant="tiny" weight="bold" color={colors.textMuted}>
@@ -536,11 +565,13 @@ function Estimate({
           ))}
         </View>
       ) : null}
-      <AppText variant="tiny" color={colors.textMuted}>
-        {oneWay
-          ? t.trip.smallPrintOneWay(rupees(o.mealAllowance))
-          : t.trip.smallPrint(o.hoursPerDay, rupees(o.extraHour), rupees(o.mealAllowance))}
-      </AppText>
+      {more ? (
+        <AppText variant="tiny" color={colors.textMuted}>
+          {oneWay
+            ? t.trip.smallPrintOneWay(rupees(o.mealAllowance))
+            : t.trip.smallPrint(o.hoursPerDay, rupees(o.extraHour), rupees(o.mealAllowance))}
+        </AppText>
+      ) : null}
     </View>
   );
 }
@@ -850,6 +881,13 @@ const useStyles = makeStyles((c) => ({
   box: { gap: space.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   daysRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  moreRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    alignSelf: 'flex-start',
+    minHeight: 32,
+  },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   step: {
     width: TOUCH,
