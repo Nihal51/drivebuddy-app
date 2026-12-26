@@ -181,6 +181,12 @@ describe('cash limit', () => {
 });
 
 describe('12 hours and the extra-hour rate', () => {
+  test('nightExtra is read when the website lists it, left out when it does not', () => {
+    const raw = { ...clone(DEFAULT_CONFIG), prices: { ...DEFAULT_CONFIG.prices, nightExtra: 300 } };
+    expect(parseAppConfig(raw)?.prices.nightExtra).toBe(300);
+    expect(parseAppConfig(clone(DEFAULT_CONFIG))?.prices).not.toHaveProperty('nightExtra');
+  });
+
   test('twelveHours is read when the website lists it, left out when it does not', () => {
     const raw = { ...clone(DEFAULT_CONFIG), prices: { ...DEFAULT_CONFIG.prices, twelveHours: 1400 } };
     expect(parseAppConfig(raw)?.prices.twelveHours).toBe(1400);
@@ -197,7 +203,12 @@ describe('12 hours and the extra-hour rate', () => {
   });
 
   test('an odd value refuses the file, like any other price', () => {
-    for (const odd of [{ twelveHours: '1400' }, { twelveHours: 0 }, { localExtraHour: -1 }])
+    for (const odd of [
+      { twelveHours: '1400' },
+      { twelveHours: 0 },
+      { nightExtra: '300' },
+      { localExtraHour: -1 },
+    ])
       expect(
         parseAppConfig({ ...clone(DEFAULT_CONFIG), prices: { ...DEFAULT_CONFIG.prices, ...odd } }),
       ).toBeNull();

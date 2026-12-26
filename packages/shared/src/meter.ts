@@ -29,6 +29,7 @@ import type { Booking } from './booking';
 import type { PackageId } from './catalog';
 import type { AppConfig } from './config';
 import type { ReturnChoice, ReturnPrice } from './returnTrains';
+import { istParts, tripInstant } from './time';
 import { type OneWayRates, isLongOneWay, isTripPackage, longOneWayPrice, timePrice } from './trip';
 
 /** Hours each local package includes (the robot's LOCAL_BASE_HOURS). */
@@ -57,9 +58,28 @@ export function usedHours(minutes: number, graceMin: number = LOCAL_GRACE_MIN): 
 const whole = (v: unknown): number | null =>
   typeof v === 'number' && Number.isInteger(v) && v >= 100 && v <= 500_000 ? v : null;
 
-/** A local package's price: agreed on the call → accepted in the app → the site's price; null if none. */
+/**
+ * The night charge of a 1, 3, 8 or 12 hour booking, 0 if none (the robot's touchesNight): once,
+ * when any of the booked hours is between 8 PM and 6 AM. The night driver's price has it already.
+ */
+export function nightExtraFor(
+  config: Pick<AppConfig, 'prices'>,
+  id: PackageId | '' | null,
+  startMs: number | undefined,
+): number {
+  const hours = id && id !== 'night-driver' ? LOCAL_BASE_HOURS[id] : undefined;
+  if (!hours || startMs === undefined) return 0;
+  const { hour, minute } = istParts(startMs);
+  const from = hour * 60 + minute;
+  return from < 6 * 60 || from + hours * 60 > 20 * 60 ? (config.prices.nightExtra ?? 0) : 0;
+}
+
+/**
+ * A local package's price: agreed on the call → accepted in the app → the site's price with the
+ * night charge (a booking without a time counts from when it was made); null if none.
+ */
 export function localPackagePrice(
-  b: Pick<Booking, 'packageId' | 'quote' | 'acceptedPrice'>,
+  b: Pick<Booking, 'packageId' | 'quote' | 'acceptedPrice' | 'preferredTime' | 'createdAt'>,
   config: Pick<AppConfig, 'prices'>,
 ): number | null {
   const agreed = whole(b.quote?.amount) ?? whole(b.acceptedPrice?.amount);
@@ -72,7 +92,9 @@ export function localPackagePrice(
     'local-full-day': p.fullDay.to,
     'night-driver': p.nightFrom,
   };
-  return b.packageId ? whole(Math.round(site[b.packageId] ?? 0)) : null;
+  const price = b.packageId ? whole(Math.round(site[b.packageId] ?? 0)) : null;
+  const start = tripInstant(b.preferredTime) ?? b.createdAt;
+  return price && price + nightExtraFor(config, b.packageId, start?.getTime());
 }
 
 export type LocalMeter = {
@@ -101,7 +123,7 @@ export type TripMeter = {
 export type FareMeter = LocalMeter | TripMeter;
 
 export function localMeter(
-  b: Pick<Booking, 'packageId' | 'quote' | 'acceptedPrice' | 'clock'>,
+  b: Pick<Booking, 'packageId' | 'quote' | 'acceptedPrice' | 'preferredTime' | 'createdAt' | 'clock'>,
   config: Pick<AppConfig, 'prices'>,
   now: number,
 ): LocalMeter | null {
@@ -185,7 +207,16 @@ function longSoFar(
 export function fareMeter(
   b: Pick<
     Booking,
-    'status' | 'packageId' | 'quote' | 'acceptedPrice' | 'clock' | 'trip' | 'returnChoice' | 'returnPrice'
+    | 'status'
+    | 'packageId'
+    | 'preferredTime'
+    | 'createdAt'
+    | 'quote'
+    | 'acceptedPrice'
+    | 'clock'
+    | 'trip'
+    | 'returnChoice'
+    | 'returnPrice'
   >,
   config: Pick<AppConfig, 'prices' | 'outstation'>,
   now: number,

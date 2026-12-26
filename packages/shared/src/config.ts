@@ -43,6 +43,11 @@ export type AppConfig = {
      */
     outstationNear: NearRate[];
     nightFrom: number;
+    /**
+     * Added once to 1, 3, 8 or 12 hours in the city when any of the booked time is
+     * between 8 PM and 6 AM (26 Dec 2026). Absent in older website files: no charge.
+     */
+    nightExtra?: number;
     /** Each hour a local job runs past its package (the robot bills it from the driver's taps). */
     localExtraHour: number;
   };
@@ -104,10 +109,10 @@ export const DEFAULT_CONFIG: AppConfig = {
   prices: {
     oneHour: 300,
     threeHours: 600,
-    fullDay: { from: 1000, to: 1200 },
+    fullDay: { from: 1200, to: 1200 },
     outstation: { from: 1450, to: 1750 },
     outstationNear: [{ upToKm: 160, from: 1050, to: 1350 }],
-    nightFrom: 500,
+    nightFrom: 600,
     localExtraHour: 120,
   },
   outstation: {
@@ -286,6 +291,7 @@ export function parseAppConfig(raw: unknown): AppConfig | null {
     isRange(prices.outstation) &&
     isMoney(prices.nightFrom) &&
     (prices.twelveHours === undefined || isMoney(prices.twelveHours)) &&
+    (prices.nightExtra === undefined || isMoney(prices.nightExtra)) &&
     (prices.localExtraHour === undefined || isMoney(prices.localExtraHour)) &&
     isRange(monthly.basic) &&
     isCount(monthly.joiningFeePercent) &&
@@ -331,6 +337,7 @@ export function parseAppConfig(raw: unknown): AppConfig | null {
       outstationNear: near,
       nightFrom: p.nightFrom,
       ...(p.twelveHours !== undefined && { twelveHours: p.twelveHours }),
+      ...(p.nightExtra !== undefined && { nightExtra: p.nightExtra }),
       // Older website files: the built-in rate (the robot's setting then).
       localExtraHour: p.localExtraHour ?? DEFAULT_CONFIG.prices.localExtraHour,
     },

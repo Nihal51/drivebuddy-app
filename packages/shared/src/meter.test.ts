@@ -6,10 +6,12 @@ import {
   localMeter,
   localPackagePrice,
   minutesBetween,
+  nightExtraFor,
   splitMinutes,
   tripMeter,
   usedHours,
 } from './meter';
+import { tripInstant } from './time';
 import { dayRateFor } from './trip';
 
 const ts = (iso: string) => ({ toDate: () => new Date(iso) });
@@ -94,12 +96,34 @@ describe('local jobs', () => {
   });
 
   test('the package price: agreed on the call → accepted → the site’s (night: its from-price)', () => {
-    expect(localPackagePrice(local('night-driver'), CONFIG)).toBe(500);
+    expect(localPackagePrice(local('night-driver'), CONFIG)).toBe(600);
     expect(localPackagePrice(local('local-full-day', { quote: QUOTE(1100) }), CONFIG)).toBe(1100);
     expect(localPackagePrice(local('3-hours-600', { acceptedPrice: { amount: 650 } }), CONFIG)).toBe(650);
     // 12 hours on a website file without its price: none, so no meter.
     expect(localPackagePrice(local('local-12-hours'), DEFAULT_CONFIG)).toBeNull();
     expect(localMeter(local('local-12-hours'), DEFAULT_CONFIG, at(60))).toBeNull();
+  });
+
+  // The website's own cases (scripts/automation.test.mjs there): the app, the site and the robot must agree.
+  test('the night charge: once, when any booked hour is between 8 PM and 6 AM', () => {
+    const config = { ...CONFIG, prices: { ...CONFIG.prices, nightExtra: 300 } };
+    const extra = (id: Parameters<typeof nightExtraFor>[1], time: string) =>
+      nightExtraFor(config, id, tripInstant(`2026-12-27T${time}`)?.getTime());
+    expect(extra('3-hours-600', '19:00')).toBe(300);
+    expect(extra('3-hours-600', '17:00')).toBe(0); // ends at 8 PM sharp
+    expect(extra('local-full-day', '14:00')).toBe(300);
+    expect(extra('local-full-day', '12:00')).toBe(0);
+    expect(extra('local-12-hours', '09:00')).toBe(300);
+    expect(extra('1-hour-300', '05:30')).toBe(300);
+    expect(extra('1-hour-300', '06:00')).toBe(0);
+    expect(extra('night-driver', '22:00')).toBe(0); // its price has it already
+    expect(extra('outstation', '22:00')).toBe(0);
+    expect(nightExtraFor(CONFIG, '3-hours-600', tripInstant('2026-12-27T22:00')?.getTime())).toBe(0); // older site
+
+    const price = (more: Record<string, unknown>) => localPackagePrice(local('3-hours-600', more), config);
+    expect(price({ preferredTime: '2026-12-27T19:00' })).toBe(900);
+    expect(price({ createdAt: ts('2026-12-26T18:00:00Z') })).toBe(900); // as soon as possible, booked at 11:30 PM
+    expect(price({ preferredTime: '2026-12-27T19:00', quote: QUOTE(650) })).toBe(650); // agreed: nothing added
   });
 
   test('no Arrived yet, or not a local package: no meter', () => {

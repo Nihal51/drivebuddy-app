@@ -230,6 +230,25 @@ describe('Booking, step by step', () => {
     expect(screen.getByTestId('choice-local-12-hours')).toHaveTextContent(/₹1,400/);
   });
 
+  test('the night charge shows before booking, and in the price for a night time only', async () => {
+    const config = {
+      ...DEFAULT_CONFIG,
+      prices: { ...DEFAULT_CONFIG.prices, nightExtra: 300 },
+    };
+    await openBooking({ package: '3-hours-600' }, { config });
+    expect(screen.getByTestId('night-hint')).toHaveTextContent('After 8 PM or before 6 AM: ₹300 extra');
+    await fireEvent.press(screen.getByTestId('city-Raipur'));
+    await fireEvent.changeText(screen.getByTestId('field-pickup'), 'Mowa, Raipur');
+    await fireEvent.press(screen.getByTestId('when-schedule'));
+    await fireEvent.press(screen.getByText('Tomorrow'));
+    await fireEvent.press(screen.getByTestId('slot-10:00'));
+    expect(screen.queryByText(/for the night/)).toBeNull();
+    await fireEvent.press(screen.getByTestId('slot-19:00'));
+    await next();
+    expect(screen.getByTestId('booking-summary')).toHaveTextContent(/₹900/);
+    expect(screen.getByTestId('night-sum')).toHaveTextContent('₹600 + ₹300 for the night');
+  });
+
   test('a step explains what is missing before moving on, and saves nothing', async () => {
     await openBooking({ package: 'night-driver' });
     await next();

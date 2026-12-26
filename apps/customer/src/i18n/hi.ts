@@ -123,6 +123,8 @@ export const hi: Messages = {
     priority: 'प्राथमिकता',
     byDistance: 'ड्राइवर के समय के हिसाब से',
     quote: 'कॉल पर कीमत',
+    nightHint: (extra: string) => `रात 8 के बाद या सुबह 6 से पहले: ${extra} अलग`,
+    withNight: (price: string, extra: string) => `${price} + रात के ${extra}`,
   },
 
   pillars: [

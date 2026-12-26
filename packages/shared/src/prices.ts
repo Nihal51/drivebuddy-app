@@ -39,18 +39,22 @@ export type PackagePrice =
   | { kind: 'priority' }
   | { kind: 'quote' };
 
-export function packagePrice(config: AppConfig, id: PackageId): PackagePrice {
+/** `night`: the night charge to add to 1, 3, 8 or 12 hours (meter.ts nightExtraFor). */
+export function packagePrice(config: AppConfig, id: PackageId, night = 0): PackagePrice {
   const { prices: p, monthly: m } = config;
   switch (id) {
     case '1-hour-300':
-      return { kind: 'fixed', amount: rupees(p.oneHour) };
+      return { kind: 'fixed', amount: rupees(p.oneHour + night) };
     case '3-hours-600':
-      return { kind: 'fixed', amount: rupees(p.threeHours) };
+      return { kind: 'fixed', amount: rupees(p.threeHours + night) };
     case 'local-12-hours':
       // Not on an older website (the option is hidden then); a booking that has it is priced on the call.
-      return p.twelveHours ? { kind: 'fixed', amount: rupees(p.twelveHours) } : { kind: 'quote' };
+      return p.twelveHours ? { kind: 'fixed', amount: rupees(p.twelveHours + night) } : { kind: 'quote' };
     case 'local-full-day':
-      return { kind: 'fixed', amount: rupeeRange(p.fullDay) };
+      return {
+        kind: 'fixed',
+        amount: rupeeRange({ from: p.fullDay.from + night, to: p.fullDay.to + night }),
+      };
     case 'outstation':
       return {
         kind: 'perDay',

@@ -10,6 +10,8 @@ import {
   isPackageId,
   isTripPackage,
   istParts,
+  LOCAL_BASE_HOURS,
+  nightExtraFor,
   PLACE,
   type Place,
   packageOffered,
@@ -20,6 +22,7 @@ import {
   preferredTimeValue,
   prettyPhone,
   rupeeRange,
+  rupees,
   tripInstant,
   tripRecord,
   validateBooking,
@@ -323,11 +326,21 @@ function BookingWizard({
   }
 
   const submitting = phase.kind === 'submitting';
+  // As the robot works it out: "as soon as possible" counts from now.
+  const night = timeMissing
+    ? 0
+    : nightExtraFor(config, values.packageId, tripInstant(preferredTime)?.getTime() ?? now);
   const price = isPackageId(values.packageId)
     ? plan?.est
       ? rupeeRange(plan.est)
-      : priceLabel(t, packagePrice(config, values.packageId))
+      : priceLabel(t, packagePrice(config, values.packageId, night))
     : '';
+  const nightSum =
+    night && isPackageId(values.packageId)
+      ? t.price.withNight(priceLabel(t, packagePrice(config, values.packageId)), rupees(night))
+      : '';
+  const { nightExtra } = config.prices;
+  const nightHint = nightExtra && values.packageId && values.packageId !== 'night-driver';
 
   return (
     <Screen
@@ -445,7 +458,7 @@ function BookingWizard({
         <>
           <ServiceSummary
             packageId={values.packageId}
-            price={price}
+            price={nightSum ? `${price} (${nightSum})` : price}
             onChange={() => {
               setCategory(categoryOf(values.packageId));
               goTo(1);
@@ -533,13 +546,18 @@ function BookingWizard({
           </View>
 
           {plan ? null : (
-            <View onLayout={(e) => record('preferredTime', e.nativeEvent.layout.y)}>
+            <View style={styles.block} onLayout={(e) => record('preferredTime', e.nativeEvent.layout.y)}>
               <WhenPicker
                 value={when}
                 onChange={setWhen}
                 now={now}
                 error={checked[2] && timeMissing ? t.errors.preferredTime.required : undefined}
               />
+              {nightHint && LOCAL_BASE_HOURS[values.packageId as PackageId] ? (
+                <AppText variant="small" color={colors.textMuted} testID="night-hint">
+                  {t.price.nightHint(rupees(nightExtra))}
+                </AppText>
+              ) : null}
             </View>
           )}
         </>
@@ -587,6 +605,11 @@ function BookingWizard({
                 {price}
               </AppText>
             </View>
+            {nightSum ? (
+              <AppText variant="small" color={colors.textMuted} align="right" testID="night-sum">
+                {nightSum}
+              </AppText>
+            ) : null}
           </View>
 
           <AppText variant="heading" weight="heavy">

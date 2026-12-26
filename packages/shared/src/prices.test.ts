@@ -27,7 +27,7 @@ test('ranges use an en dash and collapse when both ends match', () => {
 test('every package has a price shape', () => {
   for (const id of PACKAGE_IDS) expect(packagePrice(DEFAULT_CONFIG, id).kind).toBeTruthy();
   expect(packagePrice(DEFAULT_CONFIG, '1-hour-300')).toEqual({ kind: 'fixed', amount: '₹300' });
-  expect(packagePrice(DEFAULT_CONFIG, 'night-driver')).toEqual({ kind: 'from', amount: '₹500' });
+  expect(packagePrice(DEFAULT_CONFIG, 'night-driver')).toEqual({ kind: 'from', amount: '₹600' });
   expect(packagePrice(DEFAULT_CONFIG, 'monthly-basic')).toEqual({
     kind: 'monthly',
     amount: '₹16,000–17,000',
@@ -43,6 +43,12 @@ test('prices follow the downloaded config, not the package id', () => {
   const config = { ...DEFAULT_CONFIG, prices: { ...DEFAULT_CONFIG.prices, oneHour: 350 } };
   expect(packagePrice(config, '1-hour-300')).toEqual({ kind: 'fixed', amount: '₹350' });
   expect(startingFrom(config)).toBe('₹350');
+});
+
+test('the night charge is added to 1, 3 and 8 hours, not to the night driver', () => {
+  expect(packagePrice(DEFAULT_CONFIG, '3-hours-600', 300)).toEqual({ kind: 'fixed', amount: '₹900' });
+  expect(packagePrice(DEFAULT_CONFIG, 'local-full-day', 300)).toEqual({ kind: 'fixed', amount: '₹1,500' });
+  expect(packagePrice(DEFAULT_CONFIG, 'night-driver', 300)).toEqual({ kind: 'from', amount: '₹600' });
 });
 
 test('joining fees', () => {
