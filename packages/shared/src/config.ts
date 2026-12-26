@@ -109,7 +109,8 @@ export const DEFAULT_CONFIG: AppConfig = {
   prices: {
     oneHour: 300,
     threeHours: 600,
-    fullDay: { from: 1200, to: 1200 },
+    fullDay: { from: 1000, to: 1000 },
+    // The website sends 1500 (27 Dec 2026). These stay until it answers: without its one-way rates, a drop is priced by them.
     outstation: { from: 1450, to: 1750 },
     outstationNear: [{ upToKm: 160, from: 1050, to: 1350 }],
     nightFrom: 600,

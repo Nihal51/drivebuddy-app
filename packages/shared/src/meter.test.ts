@@ -71,14 +71,14 @@ describe('local jobs', () => {
       baseHours: 8,
       usedHours: 9,
       extraHours: 1,
-      packagePrice: 1200,
-      amount: 1320,
+      packagePrice: 1000,
+      amount: 1120,
     });
     expect(localMeter(local('local-full-day'), CONFIG, at(9 * 60 + 20))).toMatchObject({
       minutes: 560,
       usedHours: 10,
       extraHours: 2,
-      amount: 1440,
+      amount: 1240,
     });
   });
 

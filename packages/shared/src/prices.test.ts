@@ -47,7 +47,7 @@ test('prices follow the downloaded config, not the package id', () => {
 
 test('the night charge is added to 1, 3 and 8 hours, not to the night driver', () => {
   expect(packagePrice(DEFAULT_CONFIG, '3-hours-600', 300)).toEqual({ kind: 'fixed', amount: '₹900' });
-  expect(packagePrice(DEFAULT_CONFIG, 'local-full-day', 300)).toEqual({ kind: 'fixed', amount: '₹1,500' });
+  expect(packagePrice(DEFAULT_CONFIG, 'local-full-day', 300)).toEqual({ kind: 'fixed', amount: '₹1,300' });
   expect(packagePrice(DEFAULT_CONFIG, 'night-driver', 300)).toEqual({ kind: 'from', amount: '₹600' });
 });
 
